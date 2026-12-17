@@ -189,6 +189,7 @@ details.rules[open] summary::after{content:"–"}
 .rules-out li>b:first-child{display:block;margin-bottom:2px}
 .rules-out .ok{border-left-color:#17a34a}.rules-out .eq{border-left-color:var(--blue)}.rules-out .bad{border-left-color:var(--red)}
 .rules-body .rules-note{font-size:13.5px;line-height:1.45;color:var(--muted);margin-top:8px}
+.rules-note + .rules-out{margin-top:9px}
 .rules-body .rules-ranks{display:flex;flex-wrap:wrap;gap:6px;margin:0}
 .rules-ranks span{background:#fffdf7;color:var(--ink);font-weight:900;font-size:13px;border-radius:6px;padding:4px 8px;box-shadow:0 1px 3px rgba(96,58,0,.35)}
 .rules-ranks span b{color:var(--red);margin-left:3px}
@@ -302,8 +303,12 @@ details.rules[open] summary::after{content:"–"}
 .a.open{background:linear-gradient(180deg,#2d6bea,#123f9f)}
 .a.drop{background:linear-gradient(180deg,#4a3000,#1f1200);color:var(--sun)}
 .a.ready{background:linear-gradient(180deg,#1c9b52,#0e6234)}
+.a small{display:block;font-size:12px;font-weight:700;opacity:.9;margin-top:2px}
+/* Unter oder Ober gelegt: kein Knopf, sondern die Aufforderung, jetzt oben Karten anzutippen */
+.a.must{grid-column:1/-1;background:linear-gradient(180deg,#2d6bea,#123f9f);font-size:16.5px;animation:must 1s ease-in-out infinite}
+@keyframes must{50%{box-shadow:0 4px 0 rgba(60,35,0,.5),0 0 0 5px rgba(22,80,214,.4)}}
 .a:disabled{filter:grayscale(.7);opacity:.32;box-shadow:none}
-.a:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 rgba(60,35,0,.5)}
+.a:not(:disabled):not(.must):active{transform:translateY(3px);box-shadow:0 1px 0 rgba(60,35,0,.5)}
 
 /* ---------- Toast / Modal ---------- */
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translate(-50%,-8px);background:rgba(31,18,0,.95);padding:10px 20px;border-radius:22px;font-weight:900;font-size:16px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;white-space:normal;text-align:center;line-height:1.25;text-wrap:balance;box-shadow:0 8px 24px rgba(60,35,0,.45);width:max-content;max-width:calc(100vw / var(--z,1) - 24px);overflow:hidden}
@@ -603,10 +608,11 @@ body.in-game .toast{top:auto;bottom:calc(var(--tb,280px))}
   <p class="rules-note">Statt zu wischen kannst du die Karte auch zweimal antippen. War nur wer anderer schneller und es liegt schon eine neue Karte oben, gibt's keine Strafe.</p>
 
   <h4>Unter und Ober</h4>
+  <p class="rules-note">Gilt immer, wenn du einen auf den offenen Stapel legst. Egal, woher er kommt: aus deinen Karten, frisch vom Stapel gezogen, geblitzt oder offen genommen und wieder zurückgelegt.</p>
   <ul class="rules-out">
-    <li class="eq"><b>🔁 Unter – tauschen</b>Wer einen auf den offenen Stapel legt, tauscht eine seiner Karten mit einer vom Mitspieler. Blind – angeschaut wird dabei keine.</li>
-    <li class="eq"><b>👁️ Ober – schauen</b>Wer einen legt, darf eine seiner eigenen Karten anschauen.</li>
-    <li class="bad"><b>Aber schnell!</b>Das geht nur, bis der Nächste anfängt – oder bis wer anderer auch einen Unter (oder Ober) drauflegt. Dann darf der, und du schaust durch die Finger.</li>
+    <li class="eq"><b>🔁 Unter – tauschen</b>Du musst eine deiner Karten mit einer vom Mitspieler tauschen. Blind – angeschaut wird dabei keine.</li>
+    <li class="eq"><b>👁️ Ober – schauen</b>Du musst eine deiner eigenen Karten anschauen.</li>
+    <li class="bad"><b>Aber schnell!</b>Das geht nur, bis der Nächste anfängt – oder bis wer anderer auch einen Unter (oder Ober) drauflegt. Dann ist der dran, und du schaust durch die Finger. Bots lassen dir ein bisserl Zeit, Menschen nicht.</li>
   </ul>
 
   <h4>Punkte</h4>
@@ -615,7 +621,7 @@ body.in-game .toast{top:auto;bottom:calc(var(--tb,280px))}
 
   <h4>Gut zu wissen</h4>
   <ul class="rules-list">
-    <li>Nimmst du die <b>offene</b> Karte, musst du sie auch tauschen. „Doch nicht“ legt sie zurück – dann bist du aber noch immer dran.</li>
+    <li>Die <b>offene</b> Karte darfst du auch wieder zurücklegen. Das zählt wie Weglegen: Dein Zug ist vorbei, und ein Unter oder Ober gilt.</li>
     <li>Ist der Stapel leer, wird der offene neu gemischt. Nur die oberste Karte bleibt liegen.</li>
     <li>Kommen mehrere in derselben Runde über das Limit, verliert der mit den meisten Punkten.</li>
     <li>Ab 5 Spielern wird automatisch mit 2 Decks gespielt, dann gibt's jede Karte doppelt.</li>
@@ -671,7 +677,7 @@ const QR_URL = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.j
 // wait: so lang lassen die Bots einem Menschen Zeit für seinen Unter oder Ober. miss: so lang sehen alle eine danebengegriffene Karte.
 // see: so lang darf man beim Ober schauen. late: so lang gilt ein Wurf auf eine Karte, die gerade noch oben lag, als „nur zu spät“.
 // ackShow/ackBot/ackLast: so lang bleibt die Abrechnung offen (Mensch / Bot fängt als Nächstes an / Spielende).
-const T = {peekBot: 1200, peekMax: 60000, think: 1700, hold: 1300, act: 900, react: 1200, wait: 5200, miss: 1600, see: 4000, late: 2500,
+const T = {peekBot: 1200, peekMax: 60000, think: 1700, hold: 1300, act: 900, react: 1200, wait: 15000, waitQuick: 9000, over: 6000, overQuick: 3500, miss: 1600, see: 4000, late: 2500,
   ackShow: 25000, ackBot: 14000, ackLast: 25000, showDelay: 1900};
 
 function loadJSON(k){ try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -1286,20 +1292,15 @@ class Host {
     this.log(() => `🔄 ${p.name} ${h.from === 'open' ? `nimmt ${cardName(h.card)}` : 'zieht'} und legt ${cardName(old)} ab`);
     this.endTurn(i);
   }
-  // gezogene Karte weglegen. Eine offen genommene legt man nur zurück – das ist noch kein Zug.
+  // gezogene Karte weglegen oder die offen genommene wieder zurück. Beides ist ein ganzer Zug, und wie bei jeder Karte,
+  // die man auf den offenen Stapel legt, gilt ein Unter oder Ober – ganz egal, woher er kommt.
   drop(i){
     const s = this.s, h = s.hold;
     if (s.phase !== 'play' || !h || h.p !== i) return;
     s.hold = null;
-    if (h.from === 'open'){
-      s.open.push(h.card); topChanged(s);
-      this.event('back', i);
-      this.emit();
-      return;
-    }
     this.lay(h.card, i);
-    this.event('drop', i, {c: [h.card.r, h.card.s]});
-    this.log(() => `🗑️ ${s.players[i].name} zieht und legt ${cardName(h.card)} weg`);
+    this.event('drop', i, {c: [h.card.r, h.card.s], from: h.from});
+    this.log(() => h.from === 'open' ? `↩️ ${s.players[i].name} nimmt ${cardName(h.card)} und legt die Karte wieder zurück` : `🗑️ ${s.players[i].name} zieht und legt ${cardName(h.card)} weg`);
     this.endTurn(i);
   }
   endTurn(i){
@@ -1498,8 +1499,8 @@ class Host {
   }
   thinkMs(){
     const s = this.s, quick = s.botLevel === 'gfinkelt', own = Object.values(s.acts).filter(Boolean).map(a => s.players[a.p]);
-    // hat wer noch einen Unter oder Ober offen, lassen ihm die Bots Zeit – Menschen mehr, Bots weniger
-    const wait = own.some(p => !p.bot && p.online !== false) ? T.wait : own.length ? T.act + 1100 : 0;
+    // Wer einen Unter oder Ober gelegt hat, muss noch tauschen oder schauen: Menschen lassen die Bots dafür ordentlich Zeit
+    const wait = own.some(p => !p.bot && p.online !== false) ? (quick ? T.waitQuick : T.wait) : own.length ? T.act + 1100 : 0;
     return Math.max(wait, (quick ? T.think : T.think * 1.35) + (s.turn ? 0 : 900)) + rnd(900);
   }
 
@@ -1525,6 +1526,8 @@ class Host {
         if (a && (isAuto(p) || isAway(p))) add(`act:${kind}:${a.seq}:${a.n}:${p.offAt}`, grace(p) + T.act + rnd(800), () => kind === 'unter' ? this.botUnter(a.p) : this.botOber(a.p));
       }
       const top = s.open[s.open.length - 1];
+      // Muss ein Mensch wegen der obersten Karte noch tauschen oder schauen? Dann blitzen ihm die Bots nicht sofort drüber.
+      const owed = top && s.acts[top.r === UNTER ? 'unter' : top.r === OBER ? 'ober' : ''], wait = owed && !s.players[owed.p].bot && !isAway(s.players[owed.p]);
       if (top) s.players.forEach((p, i) => {
         if (!inGame(p) || !isAuto(p)) return;
         const c2 = p.slots.find(c => c && p.mem[c.u] && p.mem[c.u].r === top.r && !s.misses.some(m => m.u === c.u));
@@ -1532,7 +1535,8 @@ class Host {
         const dk = `${s.openSeq}:${i}`;
         if (!this.dull.has(dk)) this.dull.set(dk, this.cozy(p) && Math.random() < .2);
         if (this.dull.get(dk)) return;
-        add(`throw:${dk}:${c2.u}`, this.cozy(p) ? T.react * 1.7 + rnd(2400) : T.react + rnd(1300), () => this.throwCard(i, p.slots.indexOf(c2), s.openSeq));
+        const ms = this.cozy(p) ? (wait ? T.over : T.react * 1.7) + rnd(2400) : (wait ? T.overQuick : T.react) + rnd(1300);
+        add(`throw:${dk}:${c2.u}:${wait ? owed.seq : 0}`, ms, () => this.throwCard(i, p.slots.indexOf(c2), s.openSeq));
       });
       s.misses.forEach(m => add(`miss:${m.u}:${m.until}`, m.until - now, () => { this.hideMiss(m.u); this.emit(); }));
       s.players.forEach((p, i) => Object.entries(p.see).forEach(([u, until]) => { if (until) add(`see:${i}:${u}:${until}`, until - now, () => { delete p.see[u]; this.emit(); }); }));
@@ -2328,7 +2332,10 @@ function renderGame(S){ renderHUD(S); renderOpps(S); renderPiles(S); renderHand(
 function renderHUD(S){
   const p = S.players[S.cur], me = isMeP(p);
   let label = `Runde ${S.round}`, name = 'Karten merken!';
-  if (S.phase === 'play'){ if (me) name = 'Du bist dran!'; else { label = 'Am Zug'; name = (isAuto(p) ? '🤖 ' : '') + p.name; } }
+  const mode = myMode(S);
+  if (mode === 'unter'){ label = 'Dein Unter'; name = 'Karte tauschen!'; }
+  else if (mode === 'ober'){ label = 'Dein Ober'; name = 'Karte anschauen!'; }
+  else if (S.phase === 'play'){ if (me) name = 'Du bist dran!'; else { label = 'Am Zug'; name = (isAuto(p) ? '🤖 ' : '') + p.name; } }
   else if (S.phase === 'show') name = 'Abrechnung';
   $('#who-label').textContent = label;
   $('#who-name').textContent = name;
@@ -2435,9 +2442,8 @@ function tickText(S){
   switch (L.t){
     case 'go': return `⚡ Los geht's – ${n} ${v('fängst', 'fängt')} an`;
     case 'draw': return L.from === 'open' ? `🃏 ${n} ${v('nimmst', 'nimmt')} die offene Karte` : `🎴 ${n} ${v('ziehst', 'zieht')} vom Stapel`;
-    case 'back': return `↩️ ${n} ${v('legst', 'legt')} die offene Karte zurück`;
     case 'swap': return `🔄 ${n} ${v('tauschst', 'tauscht')} – ${c} liegt offen`;
-    case 'drop': return `🗑️ ${n} ${v('legst', 'legt')} ${c} weg`;
+    case 'drop': return L.from === 'open' ? `↩️ ${n} ${v('legst', 'legt')} ${c} zurück` : `🗑️ ${n} ${v('legst', 'legt')} ${c} weg`;
     case 'throw': return `⚡ ${n} ${v('blitzt', 'blitzt')} ${c}!`;
     case 'miss': return `🤡 ${n} ${v('greifst', 'greift')} daneben: ${c}${L.pen ? ' – Strafkarte!' : ''}`;
     case 'unter': { const q = S.players[L.j]; return `🔁 ${n} ${v('tauschst', 'tauscht')} mit <b>${isMeP(q) ? 'dir' : esc(q.name)}</b> (${L.k + 1}. gegen ${L.m + 1}. Karte)`; }
@@ -2498,15 +2504,21 @@ function renderControls(S){
     else if (p.npeek >= 2){ h = '<b>Gut einprägen!</b>'; small = 'Danach liegen sie wieder verdeckt.'; }
     else { h = `Schau dir <b>zwei</b> deiner Karten an${p.npeek ? ' – noch eine!' : ''}`; small = 'Antippen zum Umdrehen'; }
   } else {
-    html = mode === 'holddeck' ? btn('drop', '🗑️', 'Weglegen', true, 'wide') : mode === 'holdopen' ? btn('drop', '↩️', 'Doch nicht', true, 'wide')
+    // gezogener Unter oder Ober: gleich dazuschreiben, dass er auch beim Weglegen gilt
+    const c = mode === 'holdopen' ? S.hold.c : mode === 'holddeck' && S.priv && S.priv.hold ? S.priv.hold.slice(1) : null;
+    const then = c && c[0] === UNTER ? '<small>und mit wem tauschen</small>' : c && c[0] === OBER ? '<small>und eine Karte anschauen</small>' : '';
+    const twice = k => S.acts[k].n > 1 ? `Noch ${S.acts[k].n}×` : 'Jetzt';
+    html = mode === 'holddeck' ? btn('drop', '🗑️', `<span>Weglegen${then}</span>`, true, 'wide') : mode === 'holdopen' ? btn('drop', '↩️', `<span>Zurücklegen${then}</span>`, true, 'wide')
+      : mode === 'unter' ? `<div class="a must"><span class="e">🔁</span>Unter! ${twice('unter')} Karte tauschen</div>`
+      : mode === 'ober' ? `<div class="a must"><span class="e">👁️</span>Ober! ${twice('ober')} Karte anschauen</div>`
       : btn('deck', '🎴', 'Vom Stapel', mode === 'turn') + btn('open', '🃏', 'Offene nehmen', mode === 'turn' && S.openCount > 0);
     if (mode === 'turn'){ h = '<b>Du bist dran!</b> Stapel oder offene Karte?'; small = blitz; }
     else if (mode === 'holddeck'){ h = 'Tipp deine Karte zum <b>Tauschen</b> – oder weg damit'; small = blitz; }
-    else if (mode === 'holdopen') h = 'Gegen welche deiner Karten <b>tauschst</b> du sie?';
+    else if (mode === 'holdopen'){ h = 'Gegen welche deiner Karten <b>tauschst</b> du sie?'; small = 'Zurücklegen beendet deinen Zug'; }
     else if (mode === 'unter'){
-      h = ui.selOwn ? '🔁 Und jetzt die Karte vom <b>Mitspieler</b>!' : ui.selOther ? '🔁 Und jetzt eine von <b>deinen</b> Karten!' : '🔁 <b>Unter!</b> Tipp eine deiner und eine fremde Karte';
+      h = ui.selOwn ? 'Und jetzt die Karte vom <b>Mitspieler</b>!' : ui.selOther ? 'Und jetzt eine von <b>deinen</b> Karten!' : 'Tipp eine <b>deiner</b> Karten und eine vom <b>Mitspieler</b>';
       small = 'Schnell – bevor der Nächste anfängt!';
-    } else if (mode === 'ober'){ h = '👁️ <b>Ober!</b> Tipp eine deiner Karten zum Anschauen'; small = 'Schnell – bevor der Nächste anfängt!'; }
+    } else if (mode === 'ober'){ h = 'Tipp eine <b>deiner</b> Karten an'; small = 'Schnell – bevor der Nächste anfängt!'; }
     else if (S.phase === 'play' && mode === 'blitz'){
       h = ui.selOwn ? 'Nochmal tippen = <b>⚡ Blitzn!</b>' : `<b>${esc(cur.name)}</b> ist dran`;
       small = ui.selOwn ? 'Passt sie nicht, kriegst du eine Strafkarte' : blitz;
@@ -2649,7 +2661,7 @@ function effects(S, P){
     if (L.t === 'unter' && L.j === me){ toast(`🔁 ${who.name} nimmt deine ${L.m + 1}. Karte!`, 'info', 2600); buzz([50, 40, 50]); }
   }
   if (P && mode !== was){
-    if (mode === 'unter' || mode === 'ober') buzz([40, 30, 40]);
+    if (mode === 'unter' || mode === 'ober'){ buzz([40, 30, 40]); toast(mode === 'unter' ? '🔁 Unter! Tausch eine Karte' : '👁️ Ober! Schau eine Karte an', 'info', 1800); }
     else if (mode === 'turn' && was !== 'holdopen') buzz(60);
     if (mode !== 'unter') ui.selOther = null;
   }
