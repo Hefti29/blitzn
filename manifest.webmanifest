@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Blitzn",
+  "short_name": "Blitzn",
+  "description": "Merk dir deine Karten und sei schneller – das Kartenspiel mit Doppeldeutschen Karten, gegen Bots oder online mit Freunden.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8c62c",
+  "theme_color": "#f8c62c",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

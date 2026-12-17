@@ -1,0 +1,5 @@
+# Blitzn – Suchmaschinen sind willkommen
+User-agent: *
+Allow: /
+
+Sitemap: https://blitzn.hef.li/sitemap.xml
